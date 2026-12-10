@@ -1,0 +1,27 @@
+{
+  "name": "SimpleTools.Online.Eos",
+  "rootNamespace": "SimpleTools.Online.Eos",
+  "references": [
+    "SimpleTools.Runtime",
+    "com.playeveryware.eos.core",
+    "com.Epic.OnlineServices"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "SIMPLETOOLS_EOS",
+    "!EOS_DISABLE"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.playeveryware.eos",
+      "expression": "",
+      "define": "SIMPLETOOLS_EOS"
+    }
+  ],
+  "noEngineReferences": false
+}
