@@ -103,6 +103,15 @@ namespace SimpleTools.UI
             _input.style.flexGrow = 1;
             _input.style.fontSize = 22;
             _input.textEdition.placeholder = _placeholder;
+            // The default theme draws a light box and the game's theme may make all text white: a dark box with light
+            // text is readable on the dark panel either way (borders and focus stay to the game's stylesheet)
+            VisualElement box = _input.Q(className: TextField.inputUssClassName);
+            if (box != null)
+            {
+                box.style.backgroundColor = new Color(1f, 1f, 1f, 0.1f);
+                box.style.color = Color.white;
+            }
+
             _input.RegisterCallback<KeyDownEvent>(e =>
             {
                 if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
@@ -116,6 +125,8 @@ namespace SimpleTools.UI
             _send = new Button(Submit) { text = _sendText };
             _send.AddToClassList(UssClassName + "__send");
             _send.style.fontSize = 22;
+            _send.style.color = Color.white;
+            _send.style.backgroundColor = new Color(1f, 1f, 1f, 0.18f);
             inputRow.Add(_send);
 
             _bubble = new Button(() => Open = true);
