@@ -14,6 +14,7 @@ SimpleTools grows alongside real games: generic pieces written for a game end up
 - **Controllers** - One controller API over several sources (Input System gamepads, Linux SDL joysticks, Steam Input), controller-first device priority, UI Toolkit menu navigation, rumble pulses and button prompt icons.
 - **Steam** (optional) - Steamworks.NET startup, a Steam Input controller source with trackpads, and the local player's persona name and avatar (`SteamProfile`). Compiled only when Steamworks.NET is installed.
 - **Achievements** - One achievement API for every platform: unlocks saved locally and sent to each registered backend (Steam included; Google Play Games, Game Center, PlayStation, Xbox plug in the same way), with per-platform ids, tiers (bronze, silver, gold, platinum) and hidden achievements.
+- **Core** - Plain C# with no engine references, for game rules that run in fast tests: square grid with A* and line of sight (`SimpleTools.Grid`), generic card deck (`SimpleTools.Cards`) and repeatable random choices (`SimpleTools.Randomness`).
 - **UI** - UI Toolkit elements: `RadarChart` (spider chart for stats).
 
 ## Installation
@@ -49,11 +50,17 @@ Runtime/
   LocalizationManager/
   SettingsManager/
   Controllers/
+  Core/                           (SimpleTools.Core.asmdef, no engine references)
+    Cards/
+    Grid/
+    Randomness/
   Steam/                          (SimpleTools.Steam.asmdef, needs Steamworks.NET)
   UI/
   SimpleTools.Runtime.asmdef
 Editor/
   Steam/                          (copies steam_appid.txt next to builds)
+Tests/
+  Editor/                         (add "com.ilparola.simpletools" to "testables" in the project manifest to run them)
 ```
 
 ## GameStateManager\<TState\>
@@ -392,6 +399,45 @@ if (SteamService.Initialize())
 ```
 
 Steam Input switches between the two action sets with `Controllers.InMenu`, reports the controller type (Steam Deck, PlayStation, Xbox) and exposes trackpads as mouse-like movement.
+
+## Core
+
+Everything here is in the `SimpleTools.Core` assembly, which does not reference `UnityEngine`: rules built on it can be tested without a scene.
+
+### Grid
+
+`GridMap<T>` holds one value per cell. Path finding and line of sight know nothing about the cells: the game passes a function with its own rules (obstacles, heights, occupants).
+
+```csharp
+using SimpleTools.Grid;
+
+var map = new GridMap<bool>(11, 11, position => true); // true = walkable
+
+int? StepCost(GridPosition from, GridPosition to)
+{
+    if (!map[to]) return null; // not allowed
+    bool straight = from.x == to.x || from.z == to.z;
+    return straight ? GridPathfinder.StraightCost : GridPathfinder.DiagonalCost;
+}
+
+MovementRange range = GridPathfinder.FindReachable(map, start, maxCost: 40, StepCost);
+List<GridPosition> path = range.PathTo(goal);   // null if out of reach
+bool visible = GridLineOfSight.IsClear(start, 1.5, goal, 1.5, (position, lineHeight) => !map[position]);
+```
+
+### Cards
+
+`Deck<TCard>` has a draw pile, a hand and a discard pile that is shuffled back when the draw pile is empty.
+
+```csharp
+var deck = new Deck<Card>(cards, new System.Random(seed));
+deck.Draw();
+deck.Discard(deck.Hand[0]);
+```
+
+### Randomness
+
+`StableRandom.Value(key, x, y, salt)` always returns the same value from 0 to 1 for the same arguments, for example to pick the visual variant of a cell.
 
 ## UI
 
